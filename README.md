@@ -9,6 +9,8 @@ The unit is a **60 dust/min module**. Upgrade your belts, add a module, and noth
 
 > **Status: designed and simulated, not yet tested in the game.** The recipe table comes from a wiki-derived report and was checked by the player against the game where noted in [`reports/verification-status.md`](reports/verification-status.md). Build one module first and follow the checklist.
 
+> **Unofficial fan project.** This guide is not made by, affiliated with, or endorsed by DragDrop Games. *Moon Sweepers* and all game names, art and trademarks belong to their owners. This repository contains no game assets: only original diagrams, notes and scripts, plus game facts (recipes, prices, belt rates) taken from public wiki and Steam pages, listed in [`reference/sources.md`](reference/sources.md). Those facts may change with game updates.
+
 ## The modules at a glance
 
 **Refined Stone module** (sell for cash): 60 dust/min in, 30 Refined Stone items/min out.
@@ -90,4 +92,6 @@ The game calls them **Splitters** and **Mergers** (2-way and 3-way). This guide 
 
 Recipes, prices and belt tiers come from a report compiled from the Moon Sweepers wiki at wikily.gg and the Steam store pages (links in [`reference/sources.md`](reference/sources.md)). This is an unofficial fan guide and is not affiliated with DragDrop Games.
 
-License: not chosen yet.
+## License
+
+[MIT](LICENSE). It covers the original material in this repository: the designs, notes, diagrams, images and scripts. It does not cover the game, its name, or its data, which belong to their owners.

@@ -4,6 +4,7 @@ Dated history. Game version in brackets. **Nothing in this repository has been t
 
 ## 2026-12-19 [Moon Sweepers 1.1.1]
 
+- Published the repository. Added the MIT license and an unofficial-fan-project notice to the README.
 - Added `data/` as the source of truth, `scripts/model.py`, `scripts/build.py` and `scripts/check.py`. Tables, `data/builds.csv`, the index and the images are generated; `check.py` verifies prose and `guide/index.html` against the data.
 - Added `images/`: overview pictures of the Refined Stone module, the Glass Panel module and the three-module Mk 5 trunk, shown in the README.
 - Added `AGENTS.md` (retrieval and update rules), `INDEX.md` and `llms.txt`.
