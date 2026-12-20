@@ -1,0 +1,7 @@
+build,machines,cost_standard_usd,rated_kw,dust_in_per_min,output_per_min,output_unit,base_value_per_min_usd
+Refined module,"2 Chambers, 3 Presses, 7 Crushers",43000,179,60,30,Refined Stone,720
+Glass half,"2 Chambers, 1 Press, 2 Furnaces, 3 Forming Presses",56000,173,30,10,Glass Panel,260
+Glass module,"4 Chambers, 2 Presses, 4 Furnaces, 6 Forming Presses",112000,346,60,20,Glass Panel,520
+3 Refined modules,"6 Chambers, 9 Presses, 21 Crushers",129000,537,180,90,Refined Stone,2160
+3 Glass modules,"12 Chambers, 6 Presses, 12 Furnaces, 18 Forming Presses",336000,1038,180,60,Glass Panel,1560
+Full-rate glass block,"5 Chambers, 6 Presses, 10 Furnaces, 15 Forming Presses",277000,833,180,60,Glass Panel,1560

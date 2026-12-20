@@ -1,0 +1,13 @@
+module,machine,count
+refined,Pressure Chamber,2
+refined,Stone Press,3
+refined,Crusher (gravel),3
+refined,Crusher (refined),4
+glass_half,Pressure Chamber,2
+glass_half,Stone Press,1
+glass_half,Furnace,2
+glass_half,Forming Press,3
+fullblock,Pressure Chamber,5
+fullblock,Stone Press,6
+fullblock,Furnace,10
+fullblock,Forming Press,15

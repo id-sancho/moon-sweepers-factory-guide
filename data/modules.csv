@@ -1,0 +1,4 @@
+module,label,dust_in_per_min,output_per_min,output_unit
+refined,Refined module,60,30,Refined Stone
+glass_half,Glass half,30,10,Glass Panel
+fullblock,Full-rate glass block,180,60,Glass Panel

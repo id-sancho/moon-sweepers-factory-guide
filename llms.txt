@@ -1,0 +1,43 @@
+# Moon Sweepers factory guide
+
+> Modular, jam-free production modules for Moon Sweepers 1.1.1 on Mk 5 belts, Standard difficulty: a Refined Stone line (sell) and a Glass Panel line (research). Unit: 60 dust/min module. Designed and simulated, not yet tested in the game.
+
+Start with INDEX.md for a full table, and AGENTS.md before editing. Files begin with front matter (title, topic, tags, status). Statuses say what is verified. Numbers come from data/*.csv.
+
+## Build docs (what to build)
+
+- [Checklist: building the first modules](docs/01-checklist-first-modules.md): topic checklist; designed and simulated, untested in game
+- [Refined Stone module (60 dust/min)](docs/02-refined-stone-module.md): topic module; designed and simulated, untested in game
+- [Glass Panel module (60 dust/min)](docs/03-glass-panel-module.md): topic module; designed and simulated, untested in game
+- [Scaling: divider chain and belt upgrades](docs/04-scaling-trunk-and-upgrades.md): topic scaling; designed and simulated, untested in game
+- [Power and costs at Standard difficulty](docs/05-power-and-costs.md): topic power-costs; player prices; loads are rated
+- [Why the designs should not jam](docs/06-why-it-does-not-jam.md): topic rules; simulated; some points untested
+- [Full-rate glass block (non-modular)](docs/07-full-rate-glass-block.md): topic module; alternative, not recommended for upgrades
+
+## Reference facts (one topic per file)
+
+- [Conveyor belt tiers and unlock prices](reference/belts.md): topic belts; wiki-derived; Mk 5 = 180 matches player; Mk 8 unverified
+- [Game versions, modes and difficulty](reference/game-versions-and-modes.md): topic game-facts; wiki-derived
+- [Glossary and notation](reference/glossary.md): topic glossary; project convention
+- [Item weights and sale prices](reference/items-and-sale-prices.md): topic prices; wiki-derived; 1.28x multiplier unverified
+- [Machine recipes, cycle times and power](reference/recipes.md): topic recipes; wiki-derived; Furnace consistent with player's check
+- [The source report's sample layouts and build advice](reference/sample-layouts-from-report.md): topic layouts; theoretical, wiki-derived; superseded by the modules in docs/
+- [Silos and storage](reference/silos-and-storage.md): topic storage; wiki-derived; capacity unverified
+- [Source links](reference/sources.md): topic sources; as cited by the source report
+- [Items the source report marks unverified](reference/unverified-items.md): topic verification; open
+
+## Reports (checks, research, validation)
+
+- [Day and night, solar and batteries](reports/day-night-and-solar.md): topic power-research; one wiki page, not checked in game
+- [Dynamic splitters and mergers: what is known](reports/dividers-research.md): topic research; third-party sources, mostly not found
+- [Independent review and simulation results](reports/independent-review.md): topic validation; simulation assumptions apply
+- [Verification status of every claim](reports/verification-status.md): topic validation; living document
+
+## Data
+
+- [recipes](data/recipes.csv)
+- [prices-standard](data/prices-standard.csv)
+- [belts](data/belts.csv)
+- [products](data/products.csv)
+- [grid](data/grid.csv)
+- [builds (computed)](data/builds.csv)

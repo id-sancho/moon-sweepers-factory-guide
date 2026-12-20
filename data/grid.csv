@@ -1,0 +1,8 @@
+key,value,note
+generation_kw,2064,player's solar generation
+storage_kwh,5100,player's battery storage
+base_load_kw,300,player's current load
+night_minutes,30,one wiki page; time it in game
+charge_efficiency,0.92,wiki
+solar_panel_kw,16,Solar L
+solar_panel_usd,600,Standard price

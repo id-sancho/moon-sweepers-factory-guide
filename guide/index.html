@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moon Sweepers production modules</title>
+<meta name="claude:search" content="Build guide for Moon Sweepers with two modular production blocks, a Refined Stone module for selling and a Glass Panel module for research, each drawn as a belt-by-belt diagram with every machine at full rate, plus build steps, parts lists, anti-jam rules and tables of how many copies each conveyor tier can feed. Read it and follow it in the game, like a factory blueprint or wiring diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Palette: blueprint-grey neutrals, one teal accent, one hue per item type.
+   Layout: header strip, wide scrolling diagram, steps, parts, rules, scale-up. */
+:root {
+  --bg: #eef1f4;
+  --panel: #ffffff;
+  --panel2: #e5eaef;
+  --ink: #14202b;
+  --muted: #566573;
+  --line: #c9d2db;
+  --accent: #0c7a69;
+  --dust: #6b7785;
+  --sand: #c4880d;
+  --stone: #3f66a8;
+  --gravel: #b2501b;
+  --refined: #0b8a75;
+  --node: #dde4eb;
+  --warn: #a4571a;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1419; --panel: #151d24; --panel2: #1c2730; --ink: #e7edf2; --muted: #98a6b2;
+    --line: #2b3844; --accent: #3cc9ae; --dust: #9aa6b3; --sand: #e2a93c; --stone: #7ea2dc;
+    --gravel: #e07b3f; --refined: #34c7aa; --node: #24313c; --warn: #e0a066;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1419; --panel: #151d24; --panel2: #1c2730; --ink: #e7edf2; --muted: #98a6b2;
+  --line: #2b3844; --accent: #3cc9ae; --dust: #9aa6b3; --sand: #e2a93c; --stone: #7ea2dc;
+  --gravel: #e07b3f; --refined: #34c7aa; --node: #24313c; --warn: #e0a066;
+  color-scheme: dark;
+}
+
+/* glass line colors: Lunar Glass and Glass Panels */
+:root { --glass: #7b4fb3; --panelc: #c0397f; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --glass: #b394e6; --panelc: #ef7fb8; }
+}
+:root[data-theme="dark"] { --glass: #b394e6; --panelc: #ef7fb8; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--body); }
+main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 64px; display: flex; flex-direction: column; gap: 36px; }
+h1, h2 { font-family: var(--display); font-weight: 700; letter-spacing: .01em; line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(38px, 6vw, 60px); }
+h2 { font-size: 30px; }
+h3 { font: 600 16px/1.3 var(--body); margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); font-size: 17px; margin-top: 10px; }
+
+.spec { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+.spec li { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; display: flex; flex-direction: column; min-width: 120px; }
+.spec b { font: 600 20px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.spec span { font-size: 12.5px; color: var(--muted); }
+
+.sec { display: flex; flex-direction: column; gap: 14px; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 90ch; }
+.big { width: 100%; min-width: 1400px; height: auto; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 22px; height: 5px; border-radius: 2px; display: inline-block; }
+.legend em { font: 600 11px var(--mono); font-style: normal; background: var(--node); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+/* svg */
+.belt { fill: none; stroke-width: 4; stroke-linejoin: round; }
+.b-dust { stroke: var(--dust); } .b-sand { stroke: var(--sand); } .b-stone { stroke: var(--stone); }
+.b-gravel { stroke: var(--gravel); } .b-refined { stroke: var(--refined); }
+.m-dust { fill: var(--dust); } .m-sand { fill: var(--sand); } .m-stone { fill: var(--stone); }
+.m-gravel { fill: var(--gravel); } .m-refined { fill: var(--refined); }
+.mach { fill: var(--panel); stroke-width: 2; }
+.mc-sand { stroke: var(--sand); } .mc-stone { stroke: var(--stone); } .mc-gravel { stroke: var(--gravel); } .mc-refined { stroke: var(--refined); }
+.node { fill: var(--node); stroke: var(--muted); stroke-width: 1.5; }
+.mod { fill: var(--panel2); stroke: var(--refined); stroke-width: 2; }
+.t { font: 600 12px var(--body); fill: var(--ink); text-anchor: middle; }
+.s { font: 500 10.5px var(--mono); fill: var(--muted); text-anchor: middle; }
+.nt { font: 600 10.5px var(--mono); fill: var(--ink); text-anchor: middle; }
+.rate { font: 500 10.5px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.hd { font: 600 12px var(--mono); letter-spacing: .08em; fill: var(--ink); }
+.rule { stroke: var(--accent); stroke-width: 2; }
+.note { font: 500 10.5px var(--mono); fill: var(--warn); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.start { text-anchor: start; } .end { text-anchor: end; } .mid { text-anchor: middle; }
+
+.b-glass { stroke: var(--glass); } .b-panel { stroke: var(--panelc); }
+.m-glass { fill: var(--glass); } .m-panel { fill: var(--panelc); }
+.mc-glass { stroke: var(--glass); } .mc-panel { stroke: var(--panelc); }
+.navchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.navchips a { color: var(--ink); text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; font-size: 14px; font-weight: 500; }
+.navchips a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* steps */
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; counter-reset: s; }
+ol.steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 16px 62px; position: relative; display: flex; flex-direction: column; gap: 8px; }
+ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--bg); font: 700 17px/32px var(--mono); text-align: center; }
+ol.steps ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.chk { font-size: 14px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+.chk b { color: var(--accent); font-weight: 600; }
+
+table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--panel2); }
+td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+tr.mine td { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); font-weight: 600; }
+.tw { overflow-x: auto; }
+.tw table { min-width: 700px; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.minis figure { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.minis svg { width: 100%; height: auto; display: block; }
+.warn { border-left: 4px solid var(--warn); background: var(--panel); border-radius: 0 10px 10px 0; padding: 12px 16px; font-size: 15px; max-width: none; }
+.sm { color: var(--muted); font-size: 14px; }
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+summary { cursor: pointer; font-weight: 600; }
+details[open] summary { margin-bottom: 12px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<!-- shared arrowheads, referenced by every drawing below -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="a-dust" viewBox="0 0 10 12" refX="9" refY="6" markerWidth="10" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="m-dust" d="M0 0L10 6L0 12z"/></marker>
+    <marker id="a-sand" viewBox="0 0 10 12" refX="9" refY="6" markerWidth="10" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="m-sand" d="M0 0L10 6L0 12z"/></marker>
+    <marker id="a-stone" viewBox="0 0 10 12" refX="9" refY="6" markerWidth="10" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="m-stone" d="M0 0L10 6L0 12z"/></marker>
+    <marker id="a-gravel" viewBox="0 0 10 12" refX="9" refY="6" markerWidth="10" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="m-gravel" d="M0 0L10 6L0 12z"/></marker>
+    <marker id="a-glass" viewBox="0 0 10 12" refX="9" refY="6" markerWidth="10" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="m-glass" d="M0 0L10 6L0 12z"/></marker>
+    <marker id="a-panel" viewBox="0 0 10 12" refX="9" refY="6" markerWidth="10" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="m-panel" d="M0 0L10 6L0 12z"/></marker>
+    <marker id="a-refined" viewBox="0 0 10 12" refX="9" refY="6" markerWidth="10" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="m-refined" d="M0 0L10 6L0 12z"/></marker>
+  </defs>
+</svg>
+
+<main>
+
+<header>
+  <h1>Production modules</h1>
+  <p class="lead">Two self-contained blocks, each with its machines at full rate. One turns raw dust into Refined Stone to sell. The other turns it into Glass Panels for Grind research. Build one of each, test it, then copy it.</p>
+  <nav class="navchips" aria-label="Sections">
+    <a href="#h-diagram">Refined Stone module</a>
+    <a href="#h-glass">Glass panel module</a>
+    <a href="#h-trunk">Feeding the trunk</a>
+    <a href="#h-full">Full-rate glass block</a>
+    <a href="#h-power">Prices and power</a>
+    <a href="#h-rules">Why it does not jam</a>
+    <a href="#h-test">Test first</a>
+  </nav>
+  <p class="lead"><b>Refined Stone module:</b> three copies fill one Mk 5 dust trunk.</p>
+  <ul class="spec">
+    <li><b>60/min</b><span>raw dust in</span></li>
+    <li><b>30/min</b><span>Refined Stone blocks out (60 kg)</span></li>
+    <li><b>$720/min</b><span>base price, $922 at 1.28×</span></li>
+    <li><b>179 kW</b><span>power per module</span></li>
+    <li><b>12 machines</b><span>2 Chambers, 3 Presses, 7 Crushers</span></li>
+  </ul>
+</header>
+
+<section class="sec" aria-labelledby="h-diagram">
+  <h2 id="h-diagram">Refined Stone module, belt by belt</h2>
+  <figure>
+    <div class="scroll">
+      <svg class="big" viewBox="0 0 1500 700" role="img" aria-label="Refined Stone module at full rate: dust is split between two Pressure Chambers and three Stone Presses, each press feeds its own gravel crusher, the gravel is merged and split four ways to refined-mode crushers, and the refined stone is merged into one output belt.">
+
+        <!-- stage headers -->
+        <text class="hd" x="90" y="28">1 · SPLIT DUST</text><line class="rule" x1="90" x2="220" y1="38" y2="38"/>
+        <text class="hd" x="230" y="28">2 · SAND</text><line class="rule" x1="230" x2="560" y1="38" y2="38"/>
+        <text class="hd" x="580" y="28">3 · PRESS</text><line class="rule" x1="580" x2="700" y1="38" y2="38"/>
+        <text class="hd" x="780" y="28">4 · GRAVEL</text><line class="rule" x1="780" x2="880" y1="38" y2="38"/>
+        <text class="hd" x="920" y="28">5 · REFINE</text><line class="rule" x1="920" x2="1290" y1="38" y2="38"/>
+        <text class="hd" x="1330" y="28">6 · COLLECT</text><line class="rule" x1="1330" x2="1480" y1="38" y2="38"/>
+
+        <!-- belts: dust -->
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M20 240 H90"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M130 230 H150 V240 H170"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M130 250 H140 V595 H170"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M210 585 H220 V550 H230"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M210 605 H220 V640 H230"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M210 225 H290 V90 H580"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M210 240 H500 A10 10 0 0 1 520 240 H580"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M210 255 H350 V390 H500 A10 10 0 0 1 520 390 A10 10 0 0 1 540 390 H580"/>
+        <!-- belts: sand -->
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M340 550 H355 V570 H370"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M340 640 H355 V590 H370"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M410 580 H440"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M480 565 H510 V130 H580"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M480 580 H530 V280 H580"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M480 595 H550 V430 H580"/>
+        <!-- belts: stone blocks -->
+        <path class="belt b-stone" marker-end="url(#a-stone)" d="M700 110 H780"/>
+        <path class="belt b-stone" marker-end="url(#a-stone)" d="M700 260 H780"/>
+        <path class="belt b-stone" marker-end="url(#a-stone)" d="M700 410 H780"/>
+        <!-- belts: gravel -->
+        <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M880 110 H910 V245 H940"/>
+        <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M880 260 H940"/>
+        <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M880 410 H910 V275 H940"/>
+        <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M980 260 H1010"/>
+        <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M1050 250 H1070 V155 H1090"/>
+        <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M1050 270 H1070 V375 H1090"/>
+        <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M1130 145 H1155 V100 H1180"/>
+        <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M1130 165 H1155 V210 H1180"/>
+        <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M1130 365 H1155 V320 H1180"/>
+        <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M1130 385 H1155 V430 H1180"/>
+        <!-- belts: refined -->
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M1280 100 H1325 V235 H1340"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M1280 210 H1310 V255 H1340"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M1280 320 H1310 V275 H1340"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M1280 430 H1325 V295 H1340"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M1380 265 H1480"/>
+
+        <!-- splitters and mergers -->
+        <rect class="node" x="90" y="220" width="40" height="40" rx="5"/><text class="nt" x="110" y="244">S2-A</text>
+        <rect class="node" x="170" y="210" width="40" height="60" rx="5"/><text class="nt" x="190" y="244">S3-C</text>
+        <rect class="node" x="170" y="575" width="40" height="40" rx="5"/><text class="nt" x="190" y="599">S2-F</text>
+        <rect class="node" x="370" y="560" width="40" height="40" rx="5"/><text class="nt" x="390" y="584">2→1</text>
+        <rect class="node" x="440" y="550" width="40" height="60" rx="5"/><text class="nt" x="460" y="584">S3-B</text>
+        <rect class="node" x="940" y="230" width="40" height="60" rx="5"/><text class="nt" x="960" y="264">3→1</text>
+        <rect class="node" x="1010" y="240" width="40" height="40" rx="5"/><text class="nt" x="1030" y="264">S2-E</text>
+        <rect class="node" x="1090" y="135" width="40" height="40" rx="5"/><text class="nt" x="1110" y="159">S2-G</text>
+        <rect class="node" x="1090" y="355" width="40" height="40" rx="5"/><text class="nt" x="1110" y="379">S2-H</text>
+        <rect class="node" x="1340" y="215" width="40" height="100" rx="5"/><text class="nt" x="1360" y="269">4→1</text>
+
+        <!-- machines -->
+        <rect class="mach mc-sand" x="230" y="520" width="110" height="60" rx="6"/>
+        <text class="t" x="285" y="539">Pressure</text><text class="t" x="285" y="553">Chamber 1</text><text class="s" x="285" y="570">15 of 25 kg/min</text>
+        <rect class="mach mc-sand" x="230" y="610" width="110" height="60" rx="6"/>
+        <text class="t" x="285" y="629">Pressure</text><text class="t" x="285" y="643">Chamber 2</text><text class="s" x="285" y="660">15 of 25 kg/min</text>
+
+        <rect class="mach mc-stone" x="580" y="70" width="120" height="80" rx="6"/>
+        <text class="t" x="640" y="108">Stone Press 1</text><text class="s" x="640" y="126">10 dust + 10 sand</text>
+        <rect class="mach mc-stone" x="580" y="220" width="120" height="80" rx="6"/>
+        <text class="t" x="640" y="258">Stone Press 2</text><text class="s" x="640" y="276">10 dust + 10 sand</text>
+        <rect class="mach mc-stone" x="580" y="370" width="120" height="80" rx="6"/>
+        <text class="t" x="640" y="408">Stone Press 3</text><text class="s" x="640" y="426">10 dust + 10 sand</text>
+
+        <rect class="mach mc-gravel" x="780" y="75" width="100" height="70" rx="6"/>
+        <text class="t" x="830" y="106">Crusher G1</text><text class="s" x="830" y="124">gravel mode</text>
+        <rect class="mach mc-gravel" x="780" y="225" width="100" height="70" rx="6"/>
+        <text class="t" x="830" y="256">Crusher G2</text><text class="s" x="830" y="274">gravel mode</text>
+        <rect class="mach mc-gravel" x="780" y="375" width="100" height="70" rx="6"/>
+        <text class="t" x="830" y="406">Crusher G3</text><text class="s" x="830" y="424">gravel mode</text>
+
+        <rect class="mach mc-refined" x="1180" y="65" width="100" height="70" rx="6"/>
+        <text class="t" x="1230" y="96">Crusher R1</text><text class="s" x="1230" y="114">refined mode</text>
+        <rect class="mach mc-refined" x="1180" y="175" width="100" height="70" rx="6"/>
+        <text class="t" x="1230" y="206">Crusher R2</text><text class="s" x="1230" y="224">refined mode</text>
+        <rect class="mach mc-refined" x="1180" y="285" width="100" height="70" rx="6"/>
+        <text class="t" x="1230" y="316">Crusher R3</text><text class="s" x="1230" y="334">refined mode</text>
+        <rect class="mach mc-refined" x="1180" y="395" width="100" height="70" rx="6"/>
+        <text class="t" x="1230" y="426">Crusher R4</text><text class="s" x="1230" y="444">refined mode</text>
+
+        <!-- rates -->
+        <text class="rate mid" x="45" y="232">dust 60/min</text>
+        <text class="rate mid" x="150" y="222">30</text>
+        <text class="rate start" x="146" y="400">dust 30/min</text>
+        <text class="rate end" x="214" y="634">dust 15/min each</text>
+        <text class="rate start" x="296" y="160">dust 10/min</text>
+        <text class="rate mid" x="425" y="258">dust 10/min</text>
+        <text class="rate start" x="356" y="330">dust 10/min</text>
+        <text class="rate mid" x="405" y="620">sand 30/min</text>
+        <text class="rate start" x="516" y="190">sand 10/min</text>
+        <text class="rate start" x="536" y="340">sand 10/min</text>
+        <text class="rate start" x="556" y="520">sand 10/min</text>
+        <text class="rate mid" x="740" y="102">stone 10/min</text>
+        <text class="rate mid" x="740" y="252">stone 10/min</text>
+        <text class="rate mid" x="740" y="402">stone 10/min</text>
+        <text class="rate start" x="916" y="170">gravel 20/min</text>
+        <text class="rate start" x="916" y="350">gravel 20/min</text>
+        <text class="rate mid" x="995" y="222">gravel 60/min</text>
+        <text class="rate start" x="1076" y="215">gravel 30/min</text>
+        <text class="rate start" x="1076" y="320">gravel 30/min</text>
+        <text class="rate start" x="1331" y="150">refined 7.5/min each</text>
+        <text class="rate mid" x="1432" y="255">refined 30/min</text>
+        <text class="rate mid" x="1432" y="290">to selling intake</text>
+        <text class="note end" x="506" y="226">dust hops over sand ↘</text>
+        <text class="note end" x="506" y="376">2 more hops ↘</text>
+      </svg>
+    </div>
+    <figcaption>Read left to right, one numbered stage per build step. Rates are items per minute at full power. Each Stone Press is joined one to one with its own gravel Crusher, so only dust, sand and gravel need splitters. Two dust belts, the ones to Presses 2 and 3, cross sand belts at three hop marks in total, so run the dust belt over each sand belt. Rates with decimals are averages: machines take whole items, so one minute may bring one more or one less.</figcaption>
+  </figure>
+  <div class="legend" aria-label="Legend">
+    <span><i style="background:var(--dust)"></i>raw dust</span>
+    <span><i style="background:var(--sand)"></i>sand</span>
+    <span><i style="background:var(--stone)"></i>Moon Stone blocks</span>
+    <span><i style="background:var(--gravel)"></i>gravel</span>
+    <span><i style="background:var(--refined)"></i>Refined Stone</span>
+    <span><em>S2</em> splits one belt into two</span>
+    <span><em>S3</em> splits one into three</span>
+    <span><em>2→1 / 3→1 / 4→1</em> mergers</span>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-steps">
+  <h2 id="h-steps">Refined Stone build order</h2>
+  <p class="lead" style="margin-top:0">Build in this order and check the rate at the end of each step. A wrong number is a bug, so fix it before you add the next stage. Use Mk 3 or better on the 60/min belts (dust in and gravel).</p>
+  <ol class="steps">
+    <li>
+      <h3>Split the dust</h3>
+      <ul>
+        <li>Dust trunk into <b>S2-A</b>.</li>
+        <li>S2-A output 1 into <b>S3-C</b>, which feeds the Presses.</li>
+        <li>S2-A output 2 runs down into <b>S2-F</b>, which feeds the Chambers.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> 30 dust/min on each S2-A branch, 10 dust/min on each S3-C output.</div>
+    </li>
+    <li>
+      <h3>Make the sand</h3>
+      <ul>
+        <li>S2-F into <b>Chamber 1</b> and <b>Chamber 2</b>.</li>
+        <li>Both Chambers into a <b>2→1 merger</b>, then into <b>S3-B</b>.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> each Chamber runs at 15 of its 25 kg/min. S3-B gives 10 sand/min to each press.</div>
+    </li>
+    <li>
+      <h3>Press the stone</h3>
+      <ul>
+        <li>S3-C outputs into the <b>dust</b> input of Presses 1, 2 and 3.</li>
+        <li>S3-B outputs into the <b>sand</b> input of Presses 1, 2 and 3.</li>
+        <li>Dust belts to Presses 2 and 3 cross the sand belts. Run them over.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> each Press makes 10 blocks/min (20 kg/min), its maximum.</div>
+    </li>
+    <li>
+      <h3>Crush to gravel</h3>
+      <ul>
+        <li>Set three Crushers to <b>gravel</b>.</li>
+        <li>Press 1 output straight into G1, Press 2 into G2, Press 3 into G3. No splitter.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> each Press makes 20 kg/min and each gravel Crusher takes 20 kg/min, so they match exactly. Each outputs 20 gravel/min.</div>
+    </li>
+    <li>
+      <h3>Refine</h3>
+      <ul>
+        <li>G1, G2 and G3 into a <b>3→1 merger</b>, then <b>S2-E</b>.</li>
+        <li>S2-E into <b>S2-G</b> and <b>S2-H</b>. Each of those feeds two Crushers set to <b>refined</b> (R1 to R4).</li>
+      </ul>
+      <div class="chk"><b>Check:</b> 60 gravel/min arrives, 15 into each refiner. Four refiners take 60, so they run at 100%.</div>
+    </li>
+    <li>
+      <h3>Collect and sell</h3>
+      <ul>
+        <li>R1 to R4 into a <b>4→1 merger</b> (or three 2→1 mergers in a tree).</li>
+        <li>Merger output on its own belt to the <b>selling intake</b>.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> 30 blocks/min arrive, which is $720/min at base prices.</div>
+    </li>
+  </ol>
+</section>
+
+<section class="sec" aria-labelledby="h-parts">
+  <h2 id="h-parts">Refined Stone parts</h2>
+  <div class="tw">
+  <table>
+    <thead><tr><th>Part</th><th class="n">Qty</th><th>Setting or role</th></tr></thead>
+    <tbody>
+      <tr><td>Pressure Chamber</td><td class="n">2</td><td>Each turns 15 dust/min into 15 sand/min (60% load)</td></tr>
+      <tr><td>Stone Press</td><td class="n">3</td><td>Dust and sand on separate inputs, 100% load</td></tr>
+      <tr><td>Crusher</td><td class="n">7</td><td>3 in gravel mode (G1 to G3), 4 in refined mode (R1 to R4), all at 100% load</td></tr>
+      <tr><td>Splitter, one into two (S2)</td><td class="n">5</td><td>S2-A, S2-F, S2-E, S2-G, S2-H</td></tr>
+      <tr><td>Splitter, one into three (S3)</td><td class="n">2</td><td>S3-C, S3-B</td></tr>
+      <tr><td>Merger, two into one</td><td class="n">1</td><td>Joins the two Chambers</td></tr>
+      <tr><td>Merger, three into one</td><td class="n">1</td><td>Joins G1 to G3</td></tr>
+      <tr><td>Merger, four into one</td><td class="n">1</td><td>Joins R1 to R4 (or three 2→1 mergers)</td></tr>
+      <tr><td>Belts inside the module</td><td class="n">Mk 3+</td><td>Dust in and gravel carry 60 items/min, which is all an Mk 2 can do. Use your Mk 5 everywhere.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="sm">Machine cost at your Standard prices is $43,000 per module (2 Chambers $2,000, 3 Presses $6,000, 7 Crushers $35,000). Dividers and unifiers add about $150. Belts are $6 per meter. Use whatever your game calls the dividers: S2 and S3 only mean "one into two" and "one into three".</p>
+</section>
+
+<section class="sec" aria-labelledby="h-rules">
+  <h2 id="h-rules">Why it does not jam</h2>
+  <div class="two">
+    <div class="card">
+      <h3>Rules built into the layout</h3>
+      <ul>
+        <li><b>One item per belt</b> from the dust trunk to the last Crusher. Dust, sand, stone and gravel never share a belt.</li>
+        <li><b>Each stage can take at least what the last one makes.</b> Press 20 kg/min into a Crusher that takes 20. Gravel 60 into four refiners that take 60. At exactly 100% a hiccup just makes a stage wait.</li>
+        <li><b>Gravel stays inside the module.</b> Never send it to the selling belt and never loop it back.</li>
+        <li><b>Leave a straight belt piece</b> between each splitter and the machine it feeds.</li>
+        <li><b>Only the dust trunk may back up.</b> A full trunk just means the garage waits.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Dynamic dividers and mergers</h3>
+      <ul>
+        <li><b>Safe on the last belt.</b> Merge or filter products on the belt that ends in the selling intake. Nothing there waits for one particular item.</li>
+        <li><b>Safe for pulling a product off,</b> for example sending some Refined Stone to a silo for research while the rest goes to sale.</li>
+        <li><b>Not safe on a belt that feeds a Press.</b> A Press needs dust and sand. If a mixed belt has dust at the front while the Press's dust slot is full, the sand behind it can never arrive, and both wait forever. Keep the bridges.</li>
+        <li>That is how belts queue in most factory games. I have not confirmed it in Moon Sweepers, so test it before you rely on it.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>If something stalls</h3>
+      <ul>
+        <li><b>Gravel belt full:</b> a refiner is still in gravel mode, or the 4→1 output is blocked.</li>
+        <li><b>A Press idle:</b> its sand or dust side is empty. Check the Chambers and S3-B.</li>
+        <li><b>A Chamber idle:</b> the dust branch from S2-A is empty or cut.</li>
+        <li><b>Output slows at night:</b> check power and batteries before touching belts. One module draws 179 kW.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-scale">
+  <h2 id="h-scale">Adding Refined Stone modules</h2>
+  <p class="lead" style="margin-top:0">A module is the same block with one dust input and one output. To scale, put a splitter in front of the inputs and a merger behind the outputs. The trunk belt tier sets how many modules it can feed, at 60 dust/min each.</p>
+  <div class="minis">
+    <figure>
+      <svg viewBox="0 0 420 200" role="img" aria-label="Two modules: the dust trunk goes into a two-way splitter, each output feeds one module, and a merger joins the outputs.">
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M10 100 H70"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 90 H150 V50 H200"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 110 H150 V150 H200"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M290 50 H310 V90 H330"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M290 150 H310 V110 H330"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M370 100 H410"/>
+        <rect class="node" x="70" y="80" width="40" height="40" rx="5"/><text class="nt" x="90" y="104">S2</text>
+        <rect class="mod" x="200" y="30" width="90" height="40" rx="6"/><text class="t" x="245" y="55">Module 1</text>
+        <rect class="mod" x="200" y="130" width="90" height="40" rx="6"/><text class="t" x="245" y="155">Module 2</text>
+        <rect class="node" x="330" y="80" width="40" height="40" rx="5"/><text class="nt" x="350" y="104">2→1</text>
+      </svg>
+      <figcaption>2 modules: one S2 and one 2→1 merger. 120 dust/min, so an Mk 4 trunk.</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 420 200" role="img" aria-label="Three modules: the dust trunk goes into a three-way splitter, each output feeds one module, and a three-input merger joins the outputs.">
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M10 100 H70"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 80 H150 V40 H200"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 100 H200"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 120 H150 V160 H200"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M290 40 H310 V80 H330"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M290 100 H330"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M290 160 H310 V120 H330"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M370 100 H410"/>
+        <rect class="node" x="70" y="70" width="40" height="60" rx="5"/><text class="nt" x="90" y="104">S3</text>
+        <rect class="mod" x="200" y="20" width="90" height="40" rx="6"/><text class="t" x="245" y="45">Module 1</text>
+        <rect class="mod" x="200" y="80" width="90" height="40" rx="6"/><text class="t" x="245" y="105">Module 2</text>
+        <rect class="mod" x="200" y="140" width="90" height="40" rx="6"/><text class="t" x="245" y="165">Module 3</text>
+        <rect class="node" x="330" y="70" width="40" height="60" rx="5"/><text class="nt" x="350" y="104">3→1</text>
+      </svg>
+      <figcaption>3 modules: one S3 and one 3→1 merger. 180 dust/min fills an Mk 5 trunk completely.</figcaption>
+    </figure>
+  </div>
+
+  <div class="tw">
+  <table>
+    <thead>
+      <tr><th>Trunk belt</th><th class="n">Rated items/min</th><th class="n">Modules</th><th class="n">Dust used</th><th class="n">Base $/min</th><th class="n">At 1.28×</th><th class="n">Machines, Standard</th><th class="n">Power</th><th>Collector belt</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Mk 3</td><td class="n">90</td><td class="n">1</td><td class="n">60</td><td class="n">$720</td><td class="n">$922</td><td class="n">$43,000</td><td class="n">179 kW</td><td>any</td></tr>
+      <tr><td>Mk 4</td><td class="n">120</td><td class="n">2</td><td class="n">120</td><td class="n">$1,440</td><td class="n">$1,843</td><td class="n">$86,000</td><td class="n">358 kW</td><td>Mk 2</td></tr>
+      <tr class="mine"><td>Mk 5 (yours)</td><td class="n">180</td><td class="n">3</td><td class="n">180</td><td class="n">$2,160</td><td class="n">$2,765</td><td class="n">$129,000</td><td class="n">537 kW</td><td>Mk 3</td></tr>
+      <tr><td>Mk 6</td><td class="n">240</td><td class="n">4</td><td class="n">240</td><td class="n">$2,880</td><td class="n">$3,686</td><td class="n">$172,000</td><td class="n">716 kW</td><td>Mk 4</td></tr>
+      <tr><td>Mk 7</td><td class="n">300</td><td class="n">5</td><td class="n">300</td><td class="n">$3,600</td><td class="n">$4,608</td><td class="n">$215,000</td><td class="n">895 kW</td><td>Mk 5</td></tr>
+      <tr><td>Mk 8</td><td class="n">480</td><td class="n">8</td><td class="n">480</td><td class="n">$5,760</td><td class="n">$7,373</td><td class="n">$344,000</td><td class="n">1,432 kW</td><td>Mk 6</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="sm">The collector belt is the one carrying Refined Stone blocks, 30 per module per minute. Because dust is not your limit, you can run more than one trunk: give each Mk 5 trunk its own three modules and its own output belt, and join the outputs only at the selling intake. At Mk 5 these three modules turn 180 dust/min into $2,160/min at base prices. The smaller 40/min module below would use only 160 of those 180 belt slots.</p>
+</section>
+
+<section class="sec" aria-labelledby="h-glass">
+  <h2 id="h-glass">Glass panel module</h2>
+  <p class="lead" style="margin-top:0">Same input as the Refined Stone module, 60 dust/min, so either one fits the same slot on a trunk. It makes 20 Glass Panels/min, which is all the glass 60 dust can make (3 dust per panel). It is built from two identical halves of 30 dust/min each, so the half is the only thing you have to learn.</p>
+  <ul class="spec">
+    <li><b>60/min</b><span>raw dust in (30 per half)</span></li>
+    <li><b>20/min</b><span>Glass Panels out (40 kg)</span></li>
+    <li><b>346 kW</b><span>power per module</span></li>
+    <li><b>16 machines</b><span>4 Chambers, 2 Presses, 4 Furnaces, 6 Forming Presses</span></li>
+    <li><b>$520/min</b><span>if sold instead, base price</span></li>
+  </ul>
+
+  <figure>
+    <div class="scroll">
+      <svg class="big" style="min-width:1260px" viewBox="0 0 1340 530" role="img" aria-label="One half of the Glass panel module: 30 dust per minute is split three ways, one share goes to a Stone Press, one to a Chamber that feeds that press with sand, and one to a Chamber that feeds two Furnaces with sand. The press feeds both Furnaces with stone, the Furnaces' glass is merged and split three ways into Forming Presses, and the panels are merged into one output belt.">
+
+        <text class="hd" x="90" y="28">1 · SPLIT</text><line class="rule" x1="90" x2="190" y1="38" y2="38"/>
+        <text class="hd" x="200" y="28">2 · SAND</text><line class="rule" x1="200" x2="340" y1="38" y2="38"/>
+        <text class="hd" x="360" y="28">3 · PRESS</text><line class="rule" x1="360" x2="560" y1="38" y2="38"/>
+        <text class="hd" x="660" y="28">4 · FURNACE</text><line class="rule" x1="660" x2="780" y1="38" y2="38"/>
+        <text class="hd" x="830" y="28">5 · FORM</text><line class="rule" x1="830" x2="1100" y1="38" y2="38"/>
+        <text class="hd" x="1160" y="28">6 · COLLECT</text><line class="rule" x1="1160" x2="1300" y1="38" y2="38"/>
+
+        <!-- dust -->
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M20 210 H90"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M130 195 H320 V170 H360"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M130 210 H165 V360 H200"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M130 225 H150 V460 H200"/>
+        <!-- sand -->
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M310 360 H335 V210 H360"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M310 460 H350"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M390 450 H620 V110 H660"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M390 470 H640 V310 H660"/>
+        <!-- stone blocks -->
+        <path class="belt b-stone" marker-end="url(#a-stone)" d="M480 190 H520"/>
+        <path class="belt b-stone" marker-end="url(#a-stone)" d="M560 180 H590 V80 H660"/>
+        <path class="belt b-stone" marker-end="url(#a-stone)" d="M560 200 H590 V280 H610 A10 10 0 0 1 630 280 H660"/>
+        <!-- glass -->
+        <path class="belt b-glass" marker-end="url(#a-glass)" d="M780 90 H805 V200 H830"/>
+        <path class="belt b-glass" marker-end="url(#a-glass)" d="M780 290 H805 V220 H830"/>
+        <path class="belt b-glass" marker-end="url(#a-glass)" d="M870 210 H900"/>
+        <path class="belt b-glass" marker-end="url(#a-glass)" d="M940 195 H970 V90 H1000"/>
+        <path class="belt b-glass" marker-end="url(#a-glass)" d="M940 210 H1000"/>
+        <path class="belt b-glass" marker-end="url(#a-glass)" d="M940 225 H970 V330 H1000"/>
+        <!-- panels -->
+        <path class="belt b-panel" marker-end="url(#a-panel)" d="M1100 90 H1130 V195 H1160"/>
+        <path class="belt b-panel" marker-end="url(#a-panel)" d="M1100 210 H1160"/>
+        <path class="belt b-panel" marker-end="url(#a-panel)" d="M1100 330 H1130 V225 H1160"/>
+        <path class="belt b-panel" marker-end="url(#a-panel)" d="M1200 210 H1300"/>
+
+        <!-- splitters and mergers -->
+        <rect class="node" x="90" y="180" width="40" height="60" rx="5"/><text class="nt" x="110" y="214">S3-A</text>
+        <rect class="node" x="350" y="440" width="40" height="40" rx="5"/><text class="nt" x="370" y="464">S2-D</text>
+        <rect class="node" x="520" y="170" width="40" height="40" rx="5"/><text class="nt" x="540" y="194">S2-F</text>
+        <rect class="node" x="830" y="190" width="40" height="40" rx="5"/><text class="nt" x="850" y="214">2→1</text>
+        <rect class="node" x="900" y="180" width="40" height="60" rx="5"/><text class="nt" x="920" y="214">S3-G</text>
+        <rect class="node" x="1160" y="180" width="40" height="60" rx="5"/><text class="nt" x="1180" y="214">3→1</text>
+
+        <!-- machines -->
+        <rect class="mach mc-sand" x="200" y="330" width="110" height="60" rx="6"/>
+        <text class="t" x="255" y="349">Pressure</text><text class="t" x="255" y="363">Chamber 1</text><text class="s" x="255" y="380">10 of 25 kg/min</text>
+        <rect class="mach mc-sand" x="200" y="430" width="110" height="60" rx="6"/>
+        <text class="t" x="255" y="449">Pressure</text><text class="t" x="255" y="463">Chamber 2</text><text class="s" x="255" y="480">10 of 25 kg/min</text>
+
+        <rect class="mach mc-stone" x="360" y="150" width="120" height="80" rx="6"/>
+        <text class="t" x="420" y="188">Stone Press</text><text class="s" x="420" y="206">10 dust + 10 sand</text>
+
+        <rect class="mach mc-glass" x="660" y="50" width="120" height="80" rx="6"/>
+        <text class="t" x="720" y="76">Furnace 1</text><text class="s" x="720" y="94">sand 5 kg/min</text><text class="s" x="720" y="108">stone 10 kg/min</text>
+        <rect class="mach mc-glass" x="660" y="250" width="120" height="80" rx="6"/>
+        <text class="t" x="720" y="276">Furnace 2</text><text class="s" x="720" y="294">sand 5 kg/min</text><text class="s" x="720" y="308">stone 10 kg/min</text>
+
+        <rect class="mach mc-panel" x="1000" y="55" width="100" height="70" rx="6"/>
+        <text class="t" x="1050" y="86">Forming 1</text><text class="s" x="1050" y="104">3.3 glass/min</text>
+        <rect class="mach mc-panel" x="1000" y="175" width="100" height="70" rx="6"/>
+        <text class="t" x="1050" y="206">Forming 2</text><text class="s" x="1050" y="224">3.3 glass/min</text>
+        <rect class="mach mc-panel" x="1000" y="295" width="100" height="70" rx="6"/>
+        <text class="t" x="1050" y="326">Forming 3</text><text class="s" x="1050" y="344">3.3 glass/min</text>
+
+        <!-- rates -->
+        <text class="rate mid" x="45" y="202">dust 30/min</text>
+        <text class="rate mid" x="245" y="187">dust 10/min</text>
+        <text class="rate start" x="171" y="290">dust 10/min</text>
+        <text class="rate end" x="144" y="420">dust 10/min</text>
+        <text class="rate start" x="341" y="285">sand 10/min</text>
+        <text class="rate start" x="313" y="494">sand 10/min</text>
+        <text class="rate end" x="614" y="400">sand 5/min</text>
+        <text class="rate start" x="646" y="400">sand 5/min</text>
+        <text class="rate end" x="584" y="130">stone 5 blocks/min</text>
+        <text class="rate end" x="584" y="250">stone 5 blocks/min</text>
+        <text class="rate start" x="811" y="150">glass 5/min</text>
+        <text class="rate start" x="811" y="262">glass 5/min</text>
+        <text class="rate mid" x="885" y="174">glass 10/min</text>
+        <text class="rate start" x="976" y="150">glass 3.3/min</text>
+        <text class="rate start" x="976" y="275">glass 3.3/min</text>
+        <text class="rate start" x="1136" y="150">panel 3.3/min</text>
+        <text class="rate mid" x="1250" y="202">panels 10/min</text>
+        <text class="rate mid" x="1250" y="236">to research silo</text>
+        <text class="note end" x="612" y="268">belt hop ↘</text>
+      </svg>
+    </div>
+    <figcaption>One half of the Glass panel module: 30 dust/min in, 10 Glass Panels/min out. The Stone Press runs at 100%. The Furnaces and Forming Presses run at about 83%, which costs nothing, because panel output is set by dust and not by machine speed. Only one belt hops: the sand belt for Furnace 1 crosses the stone belt for Furnace 2. Decimal rates such as 3.3 are averages, since the machines take whole items. In the drawing the upper input port of a Press or Furnace is dust or stone and the lower one is sand, so match that to the ports on your machines.</figcaption>
+  </figure>
+  <div class="legend" aria-label="Legend">
+    <span><i style="background:var(--dust)"></i>raw dust</span>
+    <span><i style="background:var(--sand)"></i>sand</span>
+    <span><i style="background:var(--stone)"></i>Moon Stone blocks</span>
+    <span><i style="background:var(--glass)"></i>Lunar Glass</span>
+    <span><i style="background:var(--panelc)"></i>Glass Panels</span>
+  </div>
+
+  <h3 style="margin-top:8px">Two halves make the module</h3>
+  <div class="minis">
+    <figure>
+      <svg viewBox="0 0 420 200" role="img" aria-label="The Glass panel module: the 60 per minute dust belt goes into a two-way splitter, each output feeds one Glass half, and a merger joins the panel belts.">
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M10 100 H70"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 90 H150 V50 H200"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 110 H150 V150 H200"/>
+        <path class="belt b-panel" marker-end="url(#a-panel)" d="M290 50 H310 V90 H330"/>
+        <path class="belt b-panel" marker-end="url(#a-panel)" d="M290 150 H310 V110 H330"/>
+        <path class="belt b-panel" marker-end="url(#a-panel)" d="M370 100 H410"/>
+        <rect class="node" x="70" y="80" width="40" height="40" rx="5"/><text class="nt" x="90" y="104">S2</text>
+        <rect class="mod" style="stroke:var(--panelc)" x="200" y="30" width="90" height="40" rx="6"/><text class="t" x="245" y="55">Glass half</text>
+        <rect class="mod" style="stroke:var(--panelc)" x="200" y="130" width="90" height="40" rx="6"/><text class="t" x="245" y="155">Glass half</text>
+        <rect class="node" x="330" y="80" width="40" height="40" rx="5"/><text class="nt" x="350" y="104">2→1</text>
+      </svg>
+      <figcaption>Module: 60 dust/min in (30 per half), one S2 in front and one 2→1 merger behind, 20 panels/min out.</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 420 200" role="img" aria-label="A trunk with a three-way splitter feeding one Glass module and two Refined Stone modules, with separate output belts.">
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M10 100 H70"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 80 H150 V40 H200"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 100 H200"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 120 H150 V160 H200"/>
+        <path class="belt b-panel" marker-end="url(#a-panel)" d="M290 40 H410"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M290 100 H410"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M290 160 H410"/>
+        <rect class="node" x="70" y="70" width="40" height="60" rx="5"/><text class="nt" x="90" y="104">S3</text>
+        <rect class="mod" style="stroke:var(--panelc)" x="200" y="20" width="90" height="40" rx="6"/><text class="t" x="245" y="45">Glass</text>
+        <rect class="mod" x="200" y="80" width="90" height="40" rx="6"/><text class="t" x="245" y="105">Refined</text>
+        <rect class="mod" x="200" y="140" width="90" height="40" rx="6"/><text class="t" x="245" y="165">Refined</text>
+        <text class="rate end" x="408" y="32">panels</text>
+        <text class="rate end" x="408" y="92">refined</text>
+        <text class="rate end" x="408" y="152">refined</text>
+      </svg>
+      <figcaption>On an Mk 5 trunk (180 dust/min) one S3 feeds any mix of three modules. Keep each product on its own output belt: panels to research, Refined Stone to sale.</figcaption>
+    </figure>
+  </div>
+
+  <h3 style="margin-top:8px">Build order for one half</h3>
+  <ol class="steps">
+    <li>
+      <h3>Split the dust</h3>
+      <ul>
+        <li>Half's dust belt into <b>S3-A</b>.</li>
+        <li>Output 1 straight into the Stone Press <b>dust</b> input.</li>
+        <li>Output 2 into Chamber 1, output 3 into Chamber 2.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> 10 dust/min on each S3-A output.</div>
+    </li>
+    <li>
+      <h3>Make the sand</h3>
+      <ul>
+        <li>Chamber 1 straight into the Stone Press <b>sand</b> input.</li>
+        <li>Chamber 2 into <b>S2-D</b>, which feeds one belt to each Furnace's sand input.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> each Chamber runs at 10 of 25 kg/min. S2-D gives 5 sand/min to each Furnace.</div>
+    </li>
+    <li>
+      <h3>Press the stone</h3>
+      <ul>
+        <li>Stone Press output into <b>S2-F</b>.</li>
+        <li>S2-F outputs into the <b>stone</b> input of Furnace 1 and Furnace 2.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> the Press makes 10 blocks/min (its maximum). Each Furnace gets 5 blocks (10 kg), next to 5 kg of sand.</div>
+    </li>
+    <li>
+      <h3>Smelt</h3>
+      <ul>
+        <li>Each Furnace has a stone belt and a sand belt on separate inputs.</li>
+        <li>The sand belt to Furnace 1 crosses the stone belt to Furnace 2. Run one over the other.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> each Furnace outputs 5 Lunar Glass/min (10 kg/min, 83% of its rate).</div>
+    </li>
+    <li>
+      <h3>Form the panels</h3>
+      <ul>
+        <li>Both Furnaces into a <b>2→1 merger</b>, then into <b>S3-G</b>.</li>
+        <li>S3-G feeds one belt into each of the three Forming Presses.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> 10 glass/min arrives, 3.3 into each Forming Press (they take 4 at most).</div>
+    </li>
+    <li>
+      <h3>Collect for research</h3>
+      <ul>
+        <li>Forming Presses into a <b>3→1 merger</b>.</li>
+        <li>Merger output on its own belt to a Storage Silo or your research delivery point.</li>
+      </ul>
+      <div class="chk"><b>Check:</b> 10 panels/min arrive. A full module (two halves) gives 20.</div>
+    </li>
+  </ol>
+
+  <h3 style="margin-top:8px">Parts</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th>Part</th><th class="n">Per half</th><th class="n">Per module</th><th>Setting or role</th></tr></thead>
+    <tbody>
+      <tr><td>Pressure Chamber</td><td class="n">2</td><td class="n">4</td><td>Each 10 of 25 kg/min. One feeds the Press, one feeds the Furnaces.</td></tr>
+      <tr><td>Stone Press</td><td class="n">1</td><td class="n">2</td><td>100% load</td></tr>
+      <tr><td>Furnace</td><td class="n">2</td><td class="n">4</td><td>Each takes 5 kg sand and 10 kg stone (5 blocks of 2 kg) per minute, which is 2 kg stone for every 1 kg sand</td></tr>
+      <tr><td>Forming Press</td><td class="n">3</td><td class="n">6</td><td>3.3 glass/min each</td></tr>
+      <tr><td>Splitter, one into two (S2)</td><td class="n">2</td><td class="n">4 + 1</td><td>S2-D, S2-F per half, plus one S2 in front of the two halves</td></tr>
+      <tr><td>Splitter, one into three (S3)</td><td class="n">2</td><td class="n">4</td><td>S3-A, S3-G</td></tr>
+      <tr><td>Merger, two into one</td><td class="n">1</td><td class="n">2 + 1</td><td>Joins the Furnaces, plus one behind the two halves</td></tr>
+      <tr><td>Merger, three into one</td><td class="n">1</td><td class="n">2</td><td>Joins the Forming Presses</td></tr>
+      <tr><td>Belts</td><td class="n">Mk 2+</td><td class="n">Mk 3+</td><td>Inside a half the busiest belt carries 30 items/min. The 60/min trunk belt in front needs Mk 3 or better.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="sm">Machine cost at your Standard prices is $56,000 per half and $112,000 per module (4 Chambers $4,000, 2 Presses $4,000, 4 Furnaces $32,000, 6 Forming Presses $72,000), before dividers and belts. Power is 173 kW per half.</p>
+
+  <h3 style="margin-top:8px">Glass modules per trunk</h3>
+  <div class="tw">
+  <table>
+    <thead>
+      <tr><th>Trunk belt</th><th class="n">Rated items/min</th><th class="n">Modules</th><th class="n">Dust used</th><th class="n">Panels/min</th><th class="n">Machines, Standard</th><th class="n">Power</th><th>Collector belt</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Mk 3</td><td class="n">90</td><td class="n">1</td><td class="n">60</td><td class="n">20</td><td class="n">$112,000</td><td class="n">346 kW</td><td>any</td></tr>
+      <tr><td>Mk 4</td><td class="n">120</td><td class="n">2</td><td class="n">120</td><td class="n">40</td><td class="n">$224,000</td><td class="n">692 kW</td><td>any</td></tr>
+      <tr class="mine"><td>Mk 5 (yours)</td><td class="n">180</td><td class="n">3</td><td class="n">180</td><td class="n">60</td><td class="n">$336,000</td><td class="n">1,038 kW</td><td>Mk 2</td></tr>
+      <tr><td>Mk 6</td><td class="n">240</td><td class="n">4</td><td class="n">240</td><td class="n">80</td><td class="n">$448,000</td><td class="n">1,384 kW</td><td>Mk 3</td></tr>
+      <tr><td>Mk 7</td><td class="n">300</td><td class="n">5</td><td class="n">300</td><td class="n">100</td><td class="n">$560,000</td><td class="n">1,730 kW</td><td>Mk 4</td></tr>
+      <tr><td>Mk 8</td><td class="n">480</td><td class="n">8</td><td class="n">480</td><td class="n">160</td><td class="n">$896,000</td><td class="n">2,768 kW</td><td>Mk 5</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h3>Notes for research</h3>
+      <ul>
+        <li><b>Unlocks first.</b> The report says Grind needs the Furnace and Forming Press researched before you can build them, and that the Furnace research needs the Crusher project plus a gravel delivery. Take that gravel from a Refined Stone module with a splitter on its gravel belt into a silo.</li>
+        <li><b>Output is set by dust.</b> 3 dust make one panel, so 60 dust/min is 20 panels/min whatever the machines can do. Panels beyond what research asks for can go to the selling intake through a dynamic divider ($26 each at base price).</li>
+        <li><b>Need Lunar Glass for research too?</b> Put a splitter on the glass belt between the 2→1 merger and S3-G, one output into a silo. It takes glass away from panels, so use it only for as long as the delivery needs.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Why this half does not jam</h3>
+      <ul>
+        <li><b>One item per belt:</b> dust, sand, stone, Lunar Glass and panels never share one.</li>
+        <li><b>Direct couplings:</b> Chamber 1 into the Press and S3-A into the Press carry no splitter.</li>
+        <li><b>Capacity at least equal to flow:</b> Press 20 kg/min makes exactly what two Furnaces use at 10 each, Furnaces make 10 glass and the Forming Presses can take 12.</li>
+        <li><b>Furnaces take two inputs,</b> sand and stone, so keep those on separate belts. Never merge them onto one shared belt.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-trunk">
+  <h2 id="h-trunk">Feeding several modules from one trunk</h2>
+  <p class="lead" style="margin-top:0">An independent simulation found a layout that is easier to grow than one big splitter: a chain of 2-way dividers. Each module gets its own S2 tap and the last module is fed straight from the trunk. Adding a module later is one S2, one module and one merge, and nothing already built moves.</p>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 560 270" style="width:100%;min-width:520px;height:auto;display:block" role="img" aria-label="A dust trunk feeds three modules through a chain of two-way dividers: the first divider feeds module 1 and passes the rest on, the second feeds module 2 and passes the rest to module 3, and the three output belts join one collector.">
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M10 60 H70"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 70 H135 V150"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M110 50 H230"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M270 60 H295 V150"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M270 40 H415 V150"/>
+        <path class="belt b-refined" d="M135 190 V225 M295 190 V225 M415 190 V225"/>
+        <path class="belt b-refined" marker-end="url(#a-refined)" d="M135 225 H540"/>
+        <rect class="node" x="70" y="40" width="40" height="40" rx="5"/><text class="nt" x="90" y="64">S2</text>
+        <rect class="node" x="230" y="30" width="40" height="40" rx="5"/><text class="nt" x="250" y="54">S2</text>
+        <rect class="mod" x="80" y="150" width="110" height="40" rx="6"/><text class="t" x="135" y="175">Module 1</text>
+        <rect class="mod" x="240" y="150" width="110" height="40" rx="6"/><text class="t" x="295" y="175">Module 2</text>
+        <rect class="mod" x="360" y="150" width="110" height="40" rx="6"/><text class="t" x="415" y="175">Module 3</text>
+        <text class="rate mid" x="40" y="50">trunk</text>
+        <text class="rate start" x="141" y="115">60</text>
+        <text class="rate start" x="301" y="115">60</text>
+        <text class="rate start" x="421" y="115">60</text>
+        <text class="rate mid" x="300" y="255">outputs merge into one collector belt</text>
+      </svg>
+    </div>
+    <figcaption>At 180 dust/min the first divider offers 90 to Module 1, which takes only 60. Because the divider skips an output that is full, the other 30 goes down the second output, so 120 reaches the next divider, which gives 60 to each of the last two modules. The same chain works at any tier. Merge only modules that make the same product onto one collector: keep Refined Stone and glass panels on separate belts.</figcaption>
+  </figure>
+  <div class="two">
+    <div class="card">
+      <h3>Rules for the chain</h3>
+      <ul>
+        <li><b>If the trunk is short of dust,</b> the first modules in the chain get fed first. Total dust use is unchanged.</li>
+        <li><b>Put a Refined Stone module last.</b> If the glass line backs up (a full silo, for example), its dust is not used. A Refined module at the end of the chain takes that dust instead.</li>
+        <li><b>Size the glass for research,</b> at 20 panels/min per 60 dust, and give the rest of the dust to Refined Stone.</li>
+        <li><b>Collector belts:</b> the minimum tier in each table runs at exactly its rated rate. Use one tier higher to leave room.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What the simulation showed</h3>
+      <ul>
+        <li>A Refined module makes 30 blocks/min and a glass module 20 panels/min, steady from the start.</li>
+        <li>Three Refined modules on one 180 trunk give 90 blocks/min, and one dead module still leaves the other two running at 60.</li>
+        <li>With half the dust, output halves with no deadlock. With one machine removed it degrades gracefully, for example 22.5 blocks/min without one refiner.</li>
+        <li>These runs use my assumptions about buffers and belt capacity, so the real game may differ a little.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-full">
+  <h2 id="h-full">Full-rate glass block for one Mk 5 trunk</h2>
+  <p class="warn">An independent simulation of this block reached 60 panels/min only after about 35 minutes of warm-up, because its uneven divider trees correct themselves slowly. It also has to be rebuilt when you change belt tier. For your planned belt upgrades the glass modules are the better fit, so treat this block as an option for one fixed trunk.</p>
+  <p class="lead" style="margin-top:0">The same 60 panels/min as three glass modules, with every machine at 100% (the Chambers at 96%) and 12 fewer machines. It relies on what you confirmed about dividers: when an output is full, the divider skips it and shares the rest among the others. Each divider tree feeds many machines, and the machines that fill up first stop taking items, so the rest take their share.</p>
+  <ul class="spec">
+    <li><b>180/min</b><span>raw dust in, the whole Mk 5 belt</span></li>
+    <li><b>60/min</b><span>Glass Panels out (120 kg)</span></li>
+    <li><b>36 machines</b><span>5 Chambers, 6 Presses, 10 Furnaces, 15 Forming Presses</span></li>
+    <li><b>833 kW</b><span>power for the block</span></li>
+    <li><b>$277,000</b><span>machines at your Standard prices</span></li>
+  </ul>
+
+  <figure>
+    <div class="scroll">
+      <svg class="big" style="min-width:1500px" viewBox="0 0 1580 520" role="img" aria-label="Full-rate glass block: 180 dust per minute is divided between 6 Stone Presses and 5 Chambers, the Chambers' sand is divided between the Presses and 10 Furnaces, the Presses' stone goes to the Furnaces, the glass goes to 15 Forming Presses, and the panels are merged into one belt.">
+
+        <text class="hd" x="90" y="28">1 · DUST</text><line class="rule" x1="90" x2="180" y1="38" y2="38"/>
+        <text class="hd" x="190" y="28">2 · SAND</text><line class="rule" x1="190" x2="480" y1="38" y2="38"/>
+        <text class="hd" x="560" y="28">3 · PRESS</text><line class="rule" x1="560" x2="840" y1="38" y2="38"/>
+        <text class="hd" x="900" y="28">4 · FURNACE</text><line class="rule" x1="900" x2="1180" y1="38" y2="38"/>
+        <text class="hd" x="1240" y="28">5 · FORM</text><line class="rule" x1="1240" x2="1380" y1="38" y2="38"/>
+        <text class="hd" x="1400" y="28">6 · COLLECT</text><line class="rule" x1="1400" x2="1560" y1="38" y2="38"/>
+
+        <!-- dust -->
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M20 200 H90"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M140 190 H250 V160 H560"/>
+        <path class="belt b-dust" marker-end="url(#a-dust)" d="M140 210 H160 V440 H190"/>
+        <!-- sand -->
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M320 440 H350"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M390 440 H420"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M470 425 H520 V240 H560"/>
+        <path class="belt b-sand" marker-end="url(#a-sand)" d="M470 455 H870 V240 H900"/>
+        <!-- stone -->
+        <path class="belt b-stone" marker-end="url(#a-stone)" d="M690 200 H720"/>
+        <path class="belt b-stone" marker-end="url(#a-stone)" d="M760 200 H790"/>
+        <path class="belt b-stone" marker-end="url(#a-stone)" d="M840 200 H860 V170 H900"/>
+        <!-- glass -->
+        <path class="belt b-glass" marker-end="url(#a-glass)" d="M1030 200 H1060"/>
+        <path class="belt b-glass" marker-end="url(#a-glass)" d="M1100 200 H1130"/>
+        <path class="belt b-glass" marker-end="url(#a-glass)" d="M1180 200 H1240"/>
+        <!-- panels -->
+        <path class="belt b-panel" marker-end="url(#a-panel)" d="M1370 200 H1400"/>
+        <path class="belt b-panel" marker-end="url(#a-panel)" d="M1440 200 H1550"/>
+
+        <!-- divider and merger trees -->
+        <rect class="node" x="90" y="170" width="50" height="60" rx="5"/><text class="nt" x="115" y="204">÷11</text>
+        <rect class="node" x="350" y="420" width="40" height="40" rx="5"/><text class="nt" x="370" y="444">5→1</text>
+        <rect class="node" x="420" y="410" width="50" height="60" rx="5"/><text class="nt" x="445" y="444">÷16</text>
+        <rect class="node" x="720" y="180" width="40" height="40" rx="5"/><text class="nt" x="740" y="204">6→1</text>
+        <rect class="node" x="790" y="175" width="50" height="50" rx="5"/><text class="nt" x="815" y="204">÷10</text>
+        <rect class="node" x="1060" y="180" width="40" height="40" rx="5"/><text class="nt" x="1080" y="204">10→1</text>
+        <rect class="node" x="1130" y="175" width="50" height="50" rx="5"/><text class="nt" x="1155" y="204">÷15</text>
+        <rect class="node" x="1400" y="180" width="40" height="40" rx="5"/><text class="nt" x="1420" y="204">15→1</text>
+
+        <!-- machine groups -->
+        <rect class="mach mc-sand" x="190" y="400" width="130" height="80" rx="6"/>
+        <text class="t" x="255" y="421">5 × Pressure</text><text class="t" x="255" y="435">Chamber</text><text class="s" x="255" y="452">24 of 25 kg/min</text><text class="s" x="255" y="466">each, 96%</text>
+        <rect class="mach mc-stone" x="560" y="130" width="130" height="140" rx="6"/>
+        <text class="t" x="625" y="184">6 × Stone Press</text><text class="s" x="625" y="202">10 dust + 10 sand</text><text class="s" x="625" y="218">each, 100% load</text>
+        <rect class="mach mc-glass" x="900" y="100" width="130" height="200" rx="6"/>
+        <text class="t" x="965" y="172">10 × Furnace</text><text class="s" x="965" y="190">6 kg sand</text><text class="s" x="965" y="204">12 kg stone</text><text class="s" x="965" y="222">each, 100% load</text>
+        <rect class="mach mc-panel" x="1240" y="130" width="130" height="140" rx="6"/>
+        <text class="t" x="1305" y="178">15 × Forming</text><text class="t" x="1305" y="192">Press</text><text class="s" x="1305" y="210">4 glass/min each</text><text class="s" x="1305" y="226">100% load</text>
+
+        <!-- rates -->
+        <text class="rate mid" x="45" y="192">dust 180/min</text>
+        <text class="rate mid" x="400" y="152">dust 60/min to the 6 Presses</text>
+        <text class="rate start" x="166" y="330">dust 120/min</text>
+        <text class="rate mid" x="405" y="492">sand 120/min</text>
+        <text class="rate start" x="526" y="330">sand 60/min</text>
+        <text class="rate mid" x="700" y="447">sand 60/min to the 10 Furnaces</text>
+        <text class="rate mid" x="775" y="252">stone 60 blocks/min</text>
+        <text class="rate mid" x="1115" y="252">glass 60/min</text>
+        <text class="rate mid" x="1490" y="192">panels 60/min</text>
+        <text class="rate mid" x="1490" y="226">to research silo</text>
+      </svg>
+    </div>
+    <figcaption>Each ÷N box is a tree of 2-way and 3-way dividers with N machine inputs as its leaves. Each N→1 box is the same tree reversed with mergers. Leaves can be uneven: a divider skips any output that is full and shares the rest, so the machines with the smallest appetite fill first and the others take what is left. The whole block is built on single-item belts.</figcaption>
+  </figure>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Box</th><th class="n">Leaves</th><th>Feeds</th><th>Tree with 2-way (S2) and 3-way (S3) dividers</th></tr></thead>
+    <tbody>
+      <tr><td>÷11</td><td class="n">11</td><td>6 Press dust inputs and 5 Chambers</td><td>S3, then branches of 4, 4 and 3 leaves. A 4-leaf branch is an S2 feeding two S2. A 3-leaf branch is one S3.</td></tr>
+      <tr><td>÷16</td><td class="n">16</td><td>6 Press sand inputs and 10 Furnace sand inputs</td><td>Four levels of S2.</td></tr>
+      <tr><td>÷10</td><td class="n">10</td><td>10 Furnace stone inputs</td><td>S2, then two 5-leaf branches. A 5-leaf branch is an S2 feeding one S2 (2 leaves) and one S3 (3 leaves).</td></tr>
+      <tr><td>÷15</td><td class="n">15</td><td>15 Forming Press inputs</td><td>S3, then three 5-leaf branches as above.</td></tr>
+      <tr><td>5→1, 6→1, 10→1, 15→1</td><td class="n">5 to 15</td><td>Chamber, Press, Furnace and Forming outputs</td><td>The matching tree reversed, with 2→1 and 3→1 mergers.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Build it in three stages</h3>
+      <ul>
+        <li><b>Stone first.</b> Build ÷11, the 5 Chambers, ÷16 and the 6 Presses. Check 60 blocks/min leave the 6→1 merger.</li>
+        <li><b>Then glass.</b> Add ÷10 and the 10 Furnaces. Check 60 glass/min leave the 10→1 merger.</li>
+        <li><b>Then panels.</b> Add ÷15 and the 15 Forming Presses. Check 60 panels/min arrive.</li>
+        <li><b>If the dust belt carries less than 180/min,</b> the ÷11 tree still gives every Press its full 10 dust as long as the trunk carries at least about 110/min. The Chambers take what is left, so output drops in proportion to the missing dust.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Batch sizes and buffers</h3>
+      <ul>
+        <li>A Chamber works in batches of up to 5 kg every 12 s. A Press makes one 2 kg block per cycle. Per-minute rates are still 25 and 20 kg.</li>
+        <li>A Press holds up to 12 kg of each input, so a 5 kg burst of sand fits and does not block the Chamber's belt.</li>
+        <li>Everything here is a single-item belt, so a full belt only makes the machine behind it wait.</li>
+        <li>The block draws 833 kW, against 1,038 kW for three modules.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="sm">Machine cost at your Standard prices: 5 Chambers $5,000, 6 Presses $12,000, 10 Furnaces $80,000 and 15 Forming Presses $180,000, a total of $277,000. Three glass modules cost $336,000.</p>
+</section>
+
+<section class="sec" aria-labelledby="h-small">
+  <h2 id="h-small">Smaller variant</h2>
+  <details>
+    <summary>40 dust/min module with only 2-way and 3-way splitters</summary>
+    <figure>
+      <div class="scroll">
+        <svg class="big" style="min-width:1180px" viewBox="0 0 1380 540" role="img" aria-label="Smaller Refined Stone module: one Chamber, two Presses, two gravel crushers and three refined crushers, 40 dust per minute in, 20 blocks per minute out.">
+          <text class="hd" x="110" y="28">1 · SPLIT DUST</text><line class="rule" x1="110" x2="240" y1="38" y2="38"/>
+          <text class="hd" x="250" y="28">2 · SAND</text><line class="rule" x1="250" x2="500" y1="38" y2="38"/>
+          <text class="hd" x="520" y="28">3 · PRESS</text><line class="rule" x1="520" x2="640" y1="38" y2="38"/>
+          <text class="hd" x="720" y="28">4 · GRAVEL</text><line class="rule" x1="720" x2="820" y1="38" y2="38"/>
+          <text class="hd" x="870" y="28">5 · REFINE</text><line class="rule" x1="870" x2="1140" y1="38" y2="38"/>
+          <text class="hd" x="1170" y="28">6 · COLLECT</text><line class="rule" x1="1170" x2="1360" y1="38" y2="38"/>
+
+          <path class="belt b-dust" marker-end="url(#a-dust)" d="M30 200 H110"/>
+          <path class="belt b-dust" marker-end="url(#a-dust)" d="M150 190 H190"/>
+          <path class="belt b-dust" marker-end="url(#a-dust)" d="M150 210 H160 V470 H250"/>
+          <path class="belt b-dust" marker-end="url(#a-dust)" d="M230 180 H430 V110 H520"/>
+          <path class="belt b-dust" marker-end="url(#a-dust)" d="M230 200 H440 A10 10 0 0 1 460 200 H470 V270 H520"/>
+          <path class="belt b-sand" marker-end="url(#a-sand)" d="M360 470 H390"/>
+          <path class="belt b-sand" marker-end="url(#a-sand)" d="M430 460 H450 V150 H520"/>
+          <path class="belt b-sand" marker-end="url(#a-sand)" d="M430 480 H490 V310 H520"/>
+          <path class="belt b-stone" marker-end="url(#a-stone)" d="M640 130 H720"/>
+          <path class="belt b-stone" marker-end="url(#a-stone)" d="M640 290 H720"/>
+          <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M820 130 H845 V200 H870"/>
+          <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M820 290 H845 V220 H870"/>
+          <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M910 210 H940"/>
+          <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M980 190 H1010 V110 H1040"/>
+          <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M980 210 H1040"/>
+          <path class="belt b-gravel" marker-end="url(#a-gravel)" d="M980 230 H1010 V310 H1040"/>
+          <path class="belt b-refined" marker-end="url(#a-refined)" d="M1140 110 H1170 V190 H1200"/>
+          <path class="belt b-refined" marker-end="url(#a-refined)" d="M1140 210 H1200"/>
+          <path class="belt b-refined" marker-end="url(#a-refined)" d="M1140 310 H1170 V230 H1200"/>
+          <path class="belt b-refined" marker-end="url(#a-refined)" d="M1240 210 H1340"/>
+
+          <rect class="node" x="110" y="180" width="40" height="40" rx="5"/><text class="nt" x="130" y="204">S2-A</text>
+          <rect class="node" x="190" y="170" width="40" height="40" rx="5"/><text class="nt" x="210" y="194">S2-C</text>
+          <rect class="node" x="390" y="450" width="40" height="40" rx="5"/><text class="nt" x="410" y="474">S2-B</text>
+          <rect class="node" x="870" y="190" width="40" height="40" rx="5"/><text class="nt" x="890" y="214">2→1</text>
+          <rect class="node" x="940" y="180" width="40" height="60" rx="5"/><text class="nt" x="960" y="214">S3-E</text>
+          <rect class="node" x="1200" y="180" width="40" height="60" rx="5"/><text class="nt" x="1220" y="214">3→1</text>
+
+          <rect class="mach mc-sand" x="250" y="440" width="110" height="60" rx="6"/>
+          <text class="t" x="305" y="460">Pressure</text><text class="t" x="305" y="474">Chamber</text><text class="s" x="305" y="490">20 of 25 kg/min</text>
+          <rect class="mach mc-stone" x="520" y="90" width="120" height="80" rx="6"/>
+          <text class="t" x="580" y="128">Stone Press 1</text><text class="s" x="580" y="146">10 dust + 10 sand</text>
+          <rect class="mach mc-stone" x="520" y="250" width="120" height="80" rx="6"/>
+          <text class="t" x="580" y="288">Stone Press 2</text><text class="s" x="580" y="306">10 dust + 10 sand</text>
+          <rect class="mach mc-gravel" x="720" y="95" width="100" height="70" rx="6"/>
+          <text class="t" x="770" y="126">Crusher G1</text><text class="s" x="770" y="144">gravel mode</text>
+          <rect class="mach mc-gravel" x="720" y="255" width="100" height="70" rx="6"/>
+          <text class="t" x="770" y="286">Crusher G2</text><text class="s" x="770" y="304">gravel mode</text>
+          <rect class="mach mc-refined" x="1040" y="75" width="100" height="70" rx="6"/>
+          <text class="t" x="1090" y="106">Crusher R1</text><text class="s" x="1090" y="124">refined mode</text>
+          <rect class="mach mc-refined" x="1040" y="175" width="100" height="70" rx="6"/>
+          <text class="t" x="1090" y="206">Crusher R2</text><text class="s" x="1090" y="224">refined mode</text>
+          <rect class="mach mc-refined" x="1040" y="275" width="100" height="70" rx="6"/>
+          <text class="t" x="1090" y="306">Crusher R3</text><text class="s" x="1090" y="324">refined mode</text>
+
+          <text class="rate mid" x="65" y="192">dust 40/min</text>
+          <text class="rate mid" x="170" y="182">20</text>
+          <text class="rate start" x="166" y="340">dust 20/min</text>
+          <text class="rate mid" x="330" y="172">dust 10/min</text>
+          <text class="rate mid" x="330" y="216">dust 10/min</text>
+          <text class="rate end" x="444" y="350">sand 10/min</text>
+          <text class="rate start" x="496" y="400">sand 10/min</text>
+          <text class="rate mid" x="680" y="122">stone 10/min</text>
+          <text class="rate mid" x="680" y="282">stone 10/min</text>
+          <text class="rate start" x="851" y="158">gravel 20/min</text>
+          <text class="rate start" x="851" y="272">gravel 20/min</text>
+          <text class="rate mid" x="925" y="254">gravel 40/min</text>
+          <text class="rate start" x="1016" y="162">gravel 13.3/min</text>
+          <text class="rate start" x="1016" y="262">gravel 13.3/min</text>
+          <text class="rate mid" x="1290" y="196">refined 20/min</text>
+          <text class="rate mid" x="1290" y="230">to selling intake</text>
+          <text class="note end" x="446" y="252">dust hops over sand ↗</text>
+        </svg>
+      </div>
+      <figcaption>1 Chamber, 2 Presses, 5 Crushers. Refiners run at 89%, so it is not at full rate. It earns $480/min base on $30,000 of machines at Standard prices and 121 kW. Use it only if you want fewer parts.</figcaption>
+    </figure>
+  </details>
+</section>
+
+<section class="sec" aria-labelledby="h-power">
+  <h2 id="h-power">Prices and power</h2>
+  <p class="lead" style="margin-top:0">Your Standard prices, and what each build needs from the power grid.</p>
+  <div class="two">
+    <div class="card">
+      <h3>Your Standard prices</h3>
+      <ul>
+        <li>Pressure Chamber $1,000, Stone Press $2,000, Crusher $5,000, Furnace $8,000, Forming Press $12,000.</li>
+        <li>Divider or unifier, 2-way $10 and 3-way $20. Dynamic ones $50 each.</li>
+        <li>Storage Silo $800. Mk 5 belt $6 per meter, and I have not guessed the meters.</li>
+        <li>Solar L panel $600 for 16 kW. Battery station 20 kWh.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Your grid now</h3>
+      <ul>
+        <li>Generation 2,064 kW, storage 5,100 kWh, load about 300 kW.</li>
+        <li>A night lasts 30 minutes, and spare power charges batteries at 92% (both from one wiki page, not checked in the game).</li>
+        <li>The day and night are the same length, so panels must run the factory and refill the batteries: generation needed is about 2.1 times the load.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tw">
+  <table>
+    <thead><tr><th>Build</th><th class="n">Load with your 300 kW</th><th class="n">Night energy</th><th class="n">Generation needed</th><th class="n">Extra L panels</th><th class="n">Panel cost</th></tr></thead>
+    <tbody>
+      <tr><td>3 Refined modules</td><td class="n">837 kW</td><td class="n">419 kWh</td><td class="n">1,747 kW</td><td class="n">none, covered</td><td class="n">$0</td></tr>
+      <tr><td>1 Refined + 3 glass modules</td><td class="n">1,517 kW</td><td class="n">759 kWh</td><td class="n">3,166 kW</td><td class="n">69</td><td class="n">$41,400</td></tr>
+      <tr><td>3 Refined + full glass block</td><td class="n">1,670 kW</td><td class="n">835 kWh</td><td class="n">3,485 kW</td><td class="n">89</td><td class="n">$53,400</td></tr>
+      <tr class="mine"><td>3 Refined + 3 glass modules</td><td class="n">1,875 kW</td><td class="n">938 kWh</td><td class="n">3,913 kW</td><td class="n">116</td><td class="n">$69,600</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="sm">Your 5,100 kWh of batteries covers the biggest night (938 kWh) more than five times, so you do not need more batteries for these builds. The limit is daytime generation. Add 10 to 15% on top of the panel counts for the fade near sunrise and sunset. Loads use the rated draws of 179 kW per Refined module, 346 kW per glass module and 833 kW for the full block, and your real draw may be lower. Once the first module runs, compare its real draw against these.</p>
+</section>
+
+<section class="sec" aria-labelledby="h-test">
+  <h2 id="h-test">Test one module first</h2>
+  <p class="warn">You confirmed the recipes in your own game, so the rates here stand. What I could not check is how splitters and belts behave. Build one module of each type, run it for a few minutes, and confirm these before you copy it.</p>
+  <div class="card">
+    <ul>
+      <li><b>Dividers (confirmed by you):</b> they rotate through their outputs and skip any output that is full, then go back to rotating when it frees up. Check it once on your first build.</li>
+      <li><b>Crushers have a gravel/refined setting,</b> and you can tell which is which. The report lists them as two recipes but not how you switch.</li>
+      <li><b>Presses take dust and sand on two separate inputs.</b> If your game labels the ports, match dust and sand to them.</li>
+      <li><b>3-way splitters do not jam.</b> One third-party guide claims a 3-way splitter can send an item down an empty output and jam. Leave one output of an S3 empty or blocked and watch the belt. If it jams, replace each S3 with a tree of S2.</li>
+      <li><b>Run one module for 10 minutes.</b> A Refined module should deliver 30 blocks/min and a glass module 20 panels/min. Then disconnect one refiner or Forming Press and check that nothing jams.</li>
+      <li><b>Every belt is moving</b> and nothing sits full except the dust trunk. Then copy the block.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

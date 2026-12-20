@@ -1,0 +1,7 @@
+machine,input,output,cycle_s,power_kw,max_kg_per_min,max_output_per_min
+Pressure Chamber,up to 5 kg Moon Dust,same weight Moon Sand,12,10,25,25 kg
+Stone Press,1 kg dust + 1 kg sand (separate inputs),1 Moon Stone block (2 kg),6,18,20,20 kg
+Crusher (gravel),2 kg Moon Stone,2 kg Stone Gravel,6,15,20,20 kg
+Crusher (refined),2 kg Stone Gravel,2 kg Refined Stone,8,15,15,15 kg
+Furnace,1 kg sand + 2 kg Moon Stone,2 kg Lunar Glass,10,30,12,12 kg
+Forming Press,2 kg Lunar Glass,1 Glass Panel (2 kg),15,25,8,4 panels (8 kg)
